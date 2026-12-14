@@ -1,0 +1,6 @@
+{
+  "name": "Roda Undian",
+  "description": "Aplikasi spinwheel simpel untuk memutar nama secara interaktif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

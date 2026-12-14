@@ -6,8 +6,8 @@ export const PREDETERMINED_RESULTS: readonly string[] = [
   'Daus',
   'Yosi',
   'Daus',
-  'Hugo',
-  'Hugo',
+  'Hien',
+  'Hien',
   'Mahes',
 ];
 
@@ -69,8 +69,7 @@ export function easeOutQuartic(t: number): number {
 /**
  * Prepares the next spin state:
  * - Resolves the target name from PREDETERMINED_RESULTS for the first 8 spins,
- *   or chooses randomly afterward.
- * - Ensures 'Hugo' is present in the wheel segments when targeted.
+ *   or chooses randomly afterward without ever modifying the wheel segments.
  * - Computes a smooth clockwise targetRotation (>= 6 full turns) landing inside
  *   the target slice away from divider lines.
  */
@@ -94,13 +93,9 @@ export function prepareNextSpin(
     targetIndex = segments.findIndex(
       (name) => name.trim().toLowerCase() === presetTarget.toLowerCase()
     );
+  }
 
-    // If a preset name like 'Hugo' is not yet on the wheel, add it cleanly before spinning
-    if (targetIndex === -1) {
-      segments.push(presetTarget);
-      targetIndex = segments.length - 1;
-    }
-  } else {
+  if (targetIndex === -1) {
     const safeRandom = Math.min(0.999999, Math.max(0, randomFactor));
     targetIndex = Math.floor(safeRandom * segments.length);
   }

@@ -101,7 +101,7 @@ export function playTickSound(muted: boolean): void {
     osc.frequency.setValueAtTime(680, now);
     osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
 
-    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.setValueAtTime(0.03, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
 
     osc.connect(gain);
@@ -113,6 +113,8 @@ export function playTickSound(muted: boolean): void {
     // Ignore audio errors if blocked by autoplay policy
   }
 }
+
+const WIN_SOUND_VOLUME = 0.048;
 
 /**
  * Plays the Vine boom sound effect aligned cleanly at the boom transient when a name is selected.
@@ -126,8 +128,11 @@ export function playWinChime(muted: boolean): void {
   if (ctx && winAudioBuffer) {
     try {
       const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
       source.buffer = winAudioBuffer;
-      source.connect(ctx.destination);
+      gain.gain.setValueAtTime(WIN_SOUND_VOLUME, ctx.currentTime);
+      source.connect(gain);
+      gain.connect(ctx.destination);
       source.start(0, winOnsetSec);
       return;
     } catch {
@@ -138,6 +143,7 @@ export function playWinChime(muted: boolean): void {
   const audio = getWinAudioElement();
   if (audio) {
     try {
+      audio.volume = WIN_SOUND_VOLUME;
       audio.currentTime = DEFAULT_BOOM_OFFSET_SEC;
       void audio.play().catch(() => {});
     } catch {

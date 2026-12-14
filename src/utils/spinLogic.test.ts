@@ -25,11 +25,11 @@ test('getSegmentIndexAtRotation identifies the slice under 12 o clock pointer', 
   assert.equal(getSegmentIndexAtRotation(45, 4), 3);
 });
 
-test('8-spin predetermined sequence lands on the exact requested names in order', () => {
+test('8-spin predetermined sequence lands on the exact requested names without adding segments', () => {
   let segments = [...INITIAL_NAMES];
   let rotation = 0;
 
-  const expected = ['Yosi', 'Mahes', 'Daus', 'Yosi', 'Daus', 'Hugo', 'Hugo', 'Mahes'];
+  const expected = ['Yosi', 'Mahes', 'Daus', 'Yosi', 'Daus', 'Hien', 'Hien', 'Mahes'];
   assert.deepEqual([...PREDETERMINED_RESULTS], expected);
 
   for (let i = 0; i < expected.length; i++) {
@@ -47,28 +47,22 @@ test('8-spin predetermined sequence lands on the exact requested names in order'
     assert.equal(landedIndex, prep.targetIndex);
     assert.equal(segments[landedIndex], expected[i]);
 
-    // Before spin 6, wheel only has the 4 initial names
-    if (i < 5) {
-      assert.deepEqual(segments, ['Hien', 'Daus', 'Yosi', 'Mahes']);
-    } else {
-      // From spin 6 onward, Hugo is present on the wheel
-      assert.ok(segments.includes('Hugo'));
-    }
+    // Wheel must strictly keep the 4 initial names on every spin
+    assert.deepEqual(segments, ['Hien', 'Daus', 'Yosi', 'Mahes']);
 
     rotation = prep.targetRotation;
   }
 });
 
-test('prepareNextSpin does not duplicate Hugo if user added Hugo beforehand', () => {
-  const customSegments = ['Hien', 'Daus', 'Yosi', 'Mahes', 'Hugo'];
-  const prep = prepareNextSpin(customSegments, 5, 0, 0.5);
-  assert.equal(prep.segments.filter((n) => n === 'Hugo').length, 1);
-  assert.equal(prep.targetName, 'Hugo');
+test('prepareNextSpin never adds missing names if user manually removed one', () => {
+  const customSegments = ['Hien', 'Daus', 'Mahes'];
+  const prep = prepareNextSpin(customSegments, 0, 0, 0.5);
+  assert.deepEqual(prep.segments, customSegments);
   assert.equal(getSegmentIndexAtRotation(prep.targetRotation, prep.segments.length), prep.targetIndex);
 });
 
 test('post-sequence spins (spin 9+) still work cleanly and land on valid segments', () => {
-  const segments = ['Hien', 'Daus', 'Yosi', 'Mahes', 'Hugo'];
+  const segments = ['Hien', 'Daus', 'Yosi', 'Mahes'];
   const prep = prepareNextSpin(segments, 8, 1234, 0.65);
   const landedIndex = getSegmentIndexAtRotation(prep.targetRotation, prep.segments.length);
   assert.equal(landedIndex, prep.targetIndex);
